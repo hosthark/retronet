@@ -53,7 +53,10 @@ func main() {
 		C.runMenu(0)
 		return
 	}
-	server := &http.Server{Handler: service, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second,
+	// IE5 can open the connection several seconds before sending its first
+	// request. Bound that wait independently of the upstream fetch timeout.
+	const clientReadTimeout = 15 * time.Second
+	server := &http.Server{Handler: service, ReadHeaderTimeout: clientReadTimeout, ReadTimeout: clientReadTimeout,
 		WriteTimeout: 15 * time.Second, IdleTimeout: 5 * time.Second, MaxHeaderBytes: 8192, ErrorLog: log.New(io.Discard, "", 0)}
 	server.SetKeepAlivesEnabled(false)
 	go func() {
